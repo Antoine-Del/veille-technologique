@@ -1,0 +1,442 @@
+// Scentbase — schéma Prisma
+// PostgreSQL (Neon / Supabase / local)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// ─────────────────────────────────────────────
+// Énumérations
+// ─────────────────────────────────────────────
+
+enum Gender {
+  MALE
+  FEMALE
+  UNISEX
+}
+
+enum Concentration {
+  EDC
+  EDT
+  EDP
+  EDP_INTENSE
+  PARFUM
+  EXTRAIT
+  OTHER
+}
+
+enum NoteLayer {
+  TOP
+  HEART
+  BASE
+  GENERAL // parfums « linéaires » sans pyramide
+}
+
+enum TimeOfDay {
+  MORNING
+  DAY
+  EVENING
+}
+
+enum RecommendationKind {
+  DAILY
+  SIMILAR
+  COMPLEMENTARY
+  CHEAPER_ALTERNATIVE
+}
+
+enum DataOrigin {
+  SEED // jeu de démonstration
+  PROVIDER // récupéré via fragrance-data-provider
+  USER // ajouté manuellement par un utilisateur
+}
+
+// ─────────────────────────────────────────────
+// Authentification (NextAuth)
+// ─────────────────────────────────────────────
+
+model User {
+  id             String    @id @default(cuid())
+  email          String?   @unique
+  emailVerified  DateTime?
+  passwordHash   String?
+  name           String? // pseudo
+  image          String? // avatar
+  city           String?
+  bio            String?
+  // Préférences olfactives (slugs de notes / familles / accords)
+  favoriteNotes    String[] @default([])
+  dislikedNotes    String[] @default([])
+  favoriteFamilies String[] @default([])
+  favoriteAccords  String[] @default([])
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  accounts        Account[]
+  sessions        Session[]
+  collection      CollectionItem[]
+  wishlist        WishlistItem[]
+  wearLogs        WearLog[]
+  reviews         Review[]
+  reviewLikes     ReviewLike[]
+  recommendations Recommendation[]
+  threads         DiscussionThread[]
+  posts           DiscussionPost[]
+  createdPerfumes Perfume[]        @relation("PerfumeCreatedBy")
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+// ─────────────────────────────────────────────
+// Référentiel olfactif
+// ─────────────────────────────────────────────
+
+model Brand {
+  id        String    @id @default(cuid())
+  slug      String    @unique
+  name      String
+  country   String?
+  website   String?
+  perfumes  Perfume[]
+}
+
+model FragranceFamily {
+  id          String    @id @default(cuid())
+  slug        String    @unique // ex. "woody-aromatic"
+  name        String // ex. "Boisé aromatique"
+  description String?
+  perfumes    Perfume[]
+}
+
+model Note {
+  id       String        @id @default(cuid())
+  slug     String        @unique // ex. "bergamot"
+  name     String // ex. "Bergamote"
+  group    String? // ex. "citrus", "woods", "gourmand", "spices"…
+  perfumes PerfumeNote[]
+}
+
+model Accord {
+  id       String          @id @default(cuid())
+  slug     String          @unique // ex. "warm-spicy"
+  name     String // ex. "Épicé chaud"
+  color    String? // couleur d'affichage (barres d'accords)
+  perfumes PerfumeAccord[]
+}
+
+model Season {
+  id       String          @id @default(cuid())
+  slug     String          @unique // spring | summer | autumn | winter
+  name     String
+  perfumes PerfumeSeason[]
+}
+
+model Occasion {
+  id       String            @id @default(cuid())
+  slug     String            @unique // office | daily | date | evening | sport | wedding | vacation | casual
+  name     String
+  perfumes PerfumeOccasion[]
+  wearLogs WearLog[]
+}
+
+// ─────────────────────────────────────────────
+// Parfum
+// ─────────────────────────────────────────────
+
+model Perfume {
+  id            String         @id @default(cuid())
+  slug          String         @unique
+  name          String
+  brandId       String
+  year          Int?
+  concentration Concentration?
+  gender        Gender?
+  familyId      String?
+  description   String?
+  perfumers     String[]       @default([])
+  timeOfDay     TimeOfDay[]    @default([])
+
+  // Échelles 1 → 5 (null = « Non renseigné »)
+  projection Int?
+  longevity  Int?
+  sillage    Int?
+  intensity  Int?
+
+  // Données communautaires de la source (null = « Non renseigné »)
+  sourceRating     Float?
+  sourceRatingCount Int?
+
+  // Traçabilité de la donnée
+  origin          DataOrigin @default(SEED)
+  sourceName      String? // ex. "Fragrantica"
+  sourceUrl       String?
+  sourceFetchedAt DateTime?
+  dataVerified    Boolean    @default(false)
+  externalRef     String? // identifiant chez le fournisseur
+
+  // Texte dénormalisé pour la recherche plein texte PostgreSQL
+  searchText String @default("")
+
+  createdById String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  brand           Brand              @relation(fields: [brandId], references: [id])
+  family          FragranceFamily?   @relation(fields: [familyId], references: [id])
+  createdBy       User?              @relation("PerfumeCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  notes           PerfumeNote[]
+  accords         PerfumeAccord[]
+  seasons         PerfumeSeason[]
+  occasions       PerfumeOccasion[]
+  reviews         Review[]
+  collectionItems CollectionItem[]
+  wishlistItems   WishlistItem[]
+  wearLogs        WearLog[]
+  prices          PriceHistory[]
+  recommendations Recommendation[]
+  threads         DiscussionThread[]
+
+  @@index([brandId])
+  @@index([familyId])
+  @@index([year])
+}
+
+model PerfumeNote {
+  perfumeId String
+  noteId    String
+  layer     NoteLayer
+  position  Int       @default(0)
+
+  perfume Perfume @relation(fields: [perfumeId], references: [id], onDelete: Cascade)
+  note    Note    @relation(fields: [noteId], references: [id], onDelete: Cascade)
+
+  @@id([perfumeId, noteId, layer])
+  @@index([noteId])
+}
+
+model PerfumeAccord {
+  perfumeId String
+  accordId  String
+  strength  Int // 0 → 100 (largeur de la barre)
+
+  perfume Perfume @relation(fields: [perfumeId], references: [id], onDelete: Cascade)
+  accord  Accord  @relation(fields: [accordId], references: [id], onDelete: Cascade)
+
+  @@id([perfumeId, accordId])
+  @@index([accordId])
+}
+
+model PerfumeSeason {
+  perfumeId String
+  seasonId  String
+  score     Int // 0 → 100 : adéquation à la saison
+
+  perfume Perfume @relation(fields: [perfumeId], references: [id], onDelete: Cascade)
+  season  Season  @relation(fields: [seasonId], references: [id], onDelete: Cascade)
+
+  @@id([perfumeId, seasonId])
+}
+
+model PerfumeOccasion {
+  perfumeId  String
+  occasionId String
+  score      Int // 0 → 100
+
+  perfume  Perfume  @relation(fields: [perfumeId], references: [id], onDelete: Cascade)
+  occasion Occasion @relation(fields: [occasionId], references: [id], onDelete: Cascade)
+
+  @@id([perfumeId, occasionId])
+}
+
+model PriceHistory {
+  id         String   @id @default(cuid())
+  perfumeId  String
+  priceEur   Decimal  @db.Decimal(10, 2)
+  volumeMl   Int
+  retailer   String?
+  url        String? // lien revendeur (pas d'achat dans l'app)
+  isEstimate Boolean  @default(true)
+  source     String? // provenance du prix
+  recordedAt DateTime @default(now())
+
+  perfume Perfume @relation(fields: [perfumeId], references: [id], onDelete: Cascade)
+
+  @@index([perfumeId, recordedAt])
+}
+
+// ─────────────────────────────────────────────
+// Espace utilisateur
+// ─────────────────────────────────────────────
+
+model CollectionItem {
+  id           String    @id @default(cuid())
+  userId       String
+  perfumeId    String
+  volumeMl     Int?
+  fillLevel    Int? // % restant
+  purchasedAt  DateTime?
+  pricePaidEur Decimal?  @db.Decimal(10, 2)
+  isSample     Boolean   @default(false)
+  notes        String?
+  addedAt      DateTime  @default(now())
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  perfume Perfume @relation(fields: [perfumeId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, perfumeId])
+}
+
+model WishlistItem {
+  id        String   @id @default(cuid())
+  userId    String
+  perfumeId String
+  priority  Int      @default(2) // 1 haute · 2 moyenne · 3 basse
+  notes     String?
+  addedAt   DateTime @default(now())
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  perfume Perfume @relation(fields: [perfumeId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, perfumeId])
+}
+
+model WearLog {
+  id           String    @id @default(cuid())
+  userId       String
+  perfumeId    String
+  wornAt       DateTime  @default(now())
+  occasionId   String?
+  weather      String? // sunny | cloudy | rainy | snowy | windy
+  temperatureC Float?
+  sprays       Int?
+  feeling      String? // ressenti libre
+  rating       Int? // note personnelle 1 → 10
+  timeOfDay    TimeOfDay?
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  perfume  Perfume   @relation(fields: [perfumeId], references: [id], onDelete: Cascade)
+  occasion Occasion? @relation(fields: [occasionId], references: [id], onDelete: SetNull)
+
+  @@index([userId, wornAt])
+  @@index([perfumeId])
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  userId    String
+  perfumeId String
+  rating    Int // 1 → 10
+  title     String?
+  body      String?
+  photoUrl  String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user    User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  perfume Perfume      @relation(fields: [perfumeId], references: [id], onDelete: Cascade)
+  likes   ReviewLike[]
+
+  @@unique([userId, perfumeId])
+  @@index([perfumeId])
+}
+
+model ReviewLike {
+  userId   String
+  reviewId String
+  created  DateTime @default(now())
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  review Review @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+
+  @@id([userId, reviewId])
+}
+
+model DiscussionThread {
+  id        String           @id @default(cuid())
+  perfumeId String
+  userId    String
+  title     String
+  createdAt DateTime         @default(now())
+  posts     DiscussionPost[]
+
+  perfume Perfume @relation(fields: [perfumeId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([perfumeId])
+}
+
+model DiscussionPost {
+  id        String   @id @default(cuid())
+  threadId  String
+  userId    String
+  body      String
+  createdAt DateTime @default(now())
+
+  thread DiscussionThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  user   User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([threadId])
+}
+
+model Recommendation {
+  id          String             @id @default(cuid())
+  userId      String
+  perfumeId   String
+  kind        RecommendationKind
+  score       Float
+  explanation String
+  context     Json? // météo, température, occasion, humeur, dress code…
+  createdAt   DateTime           @default(now())
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  perfume Perfume @relation(fields: [perfumeId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+// Cache persistant optionnel pour les réponses du fournisseur de données
+model ProviderCacheEntry {
+  key       String   @id
+  value     Json
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
