@@ -17,7 +17,8 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test --trace off",
     "postinstall": "prisma generate",
-    "catalog:import": "tsx scripts/catalog-import.ts"
+    "catalog:import": "tsx scripts/catalog-import.ts",
+    "images:import": "tsx scripts/images-import.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
@@ -38,6 +39,7 @@
     "next-auth": "^4.24.11",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
+    "sharp": "^0.33.5",
     "tailwind-merge": "^2.5.4",
     "zod": "^3.23.8"
   },

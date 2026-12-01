@@ -195,6 +195,8 @@ model Perfume {
   // Visuel du flacon (lien externe, non stocké) + crédit obligatoire
   imageUrl      String?
   imageCredit   String?
+  ean           String?
+  photos        PerfumePhoto[]
   perfumers     String[]       @default([])
   timeOfDay     TimeOfDay[]    @default([])
 
@@ -241,6 +243,23 @@ model Perfume {
   @@index([brandId])
   @@index([familyId])
   @@index([year])
+  @@index([ean])
+}
+
+// Photo envoyée par un utilisateur : stockée en base, recompressée côté serveur
+model PerfumePhoto {
+  id           String   @id @default(cuid())
+  perfumeId    String
+  uploadedById String?
+  mime         String
+  width        Int
+  height       Int
+  bytes        Bytes
+  createdAt    DateTime @default(now())
+
+  perfume Perfume @relation(fields: [perfumeId], references: [id], onDelete: Cascade)
+
+  @@index([perfumeId])
 }
 
 model PerfumeNote {

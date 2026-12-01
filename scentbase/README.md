@@ -191,12 +191,18 @@ Le catalogue est importé automatiquement depuis le jeu de données **Parfumo** 
 - Ce jeu ne contient ni photo, ni saison, ni occasion, ni projection ou longévité : ces champs s'affichent « Non renseigné » et l'app montre un flacon dessiné. Les classements déduisent prudemment « été » et « soirée » des accords quand la fiche ne le dit pas.
 - Ces données sont une copie d'un site communautaire. Vérifie leur licence et les conditions de Parfumo avant tout usage commercial.
 
-## 12. Déploiement sur Coolify (Docker)
+## 12. Photos de flacons
+
+- **Envoi par les membres** : sur chaque fiche, un membre connecté envoie une photo (JPG, PNG ou WebP, 8 Mo max). Le serveur la redimensionne (1 200 px max) et la recompresse en PNG. Elle est stockée en base (table `PerfumePhoto`) et remplace la précédente. Aucun volume à configurer.
+- **Import de flux partenaire** : `npm run images:import -- --file=flux.csv --source="Nom du partenaire" [--dry-run]`. Colonnes : `ean, brand, name, concentration, image_url` (https uniquement). Correspondance par EAN, sinon marque + nom (+ concentration). Ambiguë ou déjà illustrée : rien n'est écrit. Seule l'URL de la photo est enregistrée, avec le crédit du partenaire ; l'image reste hébergée chez lui. À utiliser uniquement dans le cadre d'un accord avec le partenaire (programme d'affiliation ou flux de marque).
+- Les photos de Fragrantica ne sont pas importées : le site interdit l'extraction, et ses visuels restent la propriété des marques.
+
+## 13. Déploiement sur Coolify (Docker)
 
 Le `Dockerfile` construit l'image de production. Au démarrage, `docker-entrypoint.sh` synchronise le schéma (`prisma db push`), lance le seed (idempotent, désactivable avec `SEED_ON_START=false`), puis démarre Next.js sur le port 3000.
 
 Réglages Coolify : build pack **Dockerfile**, *Base directory* `/scentbase`, port `3000`, health check `/api/health` avec un *start period* de 180 s. Ajouter une base PostgreSQL dans le même projet et renseigner les variables du §4 (`DATABASE_URL` = URL interne de la base).
 
-## 13. Pistes
+## 14. Pistes
 
 Stockage d'images d'avis (Vercel Blob / Supabase Storage), modération, migration vers Meilisearch si le catalogue grossit (l'interface `searchPerfumes` est isolée), historique de prix multi-revendeurs, PWA hors ligne.

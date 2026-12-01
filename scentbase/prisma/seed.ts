@@ -64,6 +64,10 @@ async function main() {
       create: { userId: user.id, perfumeId: bySlug[slug], volumeMl: 100 },
     });
   }
+  // Le seed fait foi pour la collection démo : retire les résidus (ex. tests interrompus)
+  await db.collectionItem.deleteMany({
+    where: { userId: user.id, perfumeId: { notIn: owned.map((slug) => bySlug[slug]) } },
+  });
   for (const [i, slug] of wished.entries()) {
     await db.wishlistItem.upsert({
       where: { userId_perfumeId: { userId: user.id, perfumeId: bySlug[slug] } },

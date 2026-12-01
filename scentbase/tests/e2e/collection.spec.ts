@@ -42,9 +42,9 @@ test("canicule : aucun parfum lourd recommandé", async ({ page }) => {
 test("ajout en wishlist puis en collection depuis une fiche", async ({ page }) => {
   await loginAsDemo(page, "/parfum/hermes-terre-d-hermes-edt");
   await page.getByRole("button", { name: /Ajouter à ma collection/ }).click();
-  await expect(page.getByRole("status").first()).toHaveText("Ajouté à ta collection");
+  await expect(page.getByRole("status").filter({ hasText: "Ajouté à ta collection" })).toBeVisible();
   await page.getByRole("button", { name: /Dans ma collection/ }).click();
-  await expect(page.getByRole("status").first()).toHaveText("Retiré de ta collection");
+  await expect(page.getByRole("status").filter({ hasText: "Retiré de ta collection" })).toBeVisible();
   await page.getByRole("button", { name: /Marquer comme porté aujourd’hui/ }).click();
-  await expect(page.getByRole("status").first()).toContainText("porté aujourd’hui");
+  await expect(page.getByRole("status").filter({ hasText: "porté aujourd’hui" })).toBeVisible();
 });

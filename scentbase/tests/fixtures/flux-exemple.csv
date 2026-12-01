@@ -1,0 +1,7 @@
+ean,brand,name,concentration,image_url
+3145891264208,Chanel,Bleu de Chanel,Eau de Toilette,https://partenaire.example.com/images/bleu-de-chanel-edt.png
+,Creed,Aventus Cologne,,https://partenaire.example.com/images/creed-aventus-cologne.png
+,Guerlain,Vetiver,Eau de Toilette,https://partenaire.example.com/images/guerlain-vetiver.png
+,Tom Ford,Ombre Leather,,https://partenaire.example.com/images/ombre-leather.png
+,Parfum Inexistant,Nom Introuvable,,https://partenaire.example.com/images/none.png
+,Chanel,Bleu de Chanel,,http://pas-https.example.com/a.png

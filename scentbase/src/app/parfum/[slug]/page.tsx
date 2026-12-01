@@ -16,6 +16,7 @@ import {
 } from "@/lib/taxonomy";
 import { formatDate, formatEur } from "@/lib/utils";
 import { PerfumeImage } from "@/components/perfume/perfume-image";
+import { PhotoUpload } from "@/components/perfume/photo-upload";
 import { Pyramid } from "@/components/perfume/pyramid";
 import { AccordBars } from "@/components/perfume/accord-bars";
 import { ScaleMeter, ScoreBar } from "@/components/perfume/scale-meter";
@@ -75,7 +76,11 @@ export default async function PerfumePage({ params }: { params: { slug: string }
     <article className="space-y-14">
       {/* En-tête */}
       <header className="grid gap-8 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:items-center">
-        <PerfumeImage perfume={perfume} priority showCredit sizes="(min-width: 768px) 40vw, 70vw" className="mx-auto aspect-[4/5] w-full max-w-[16rem] rounded-2xl sm:max-w-sm" />
+        <div className="mx-auto w-full max-w-[16rem] sm:max-w-sm">
+          <PerfumeImage perfume={perfume} priority showCredit sizes="(min-width: 768px) 40vw, 70vw" className="aspect-[4/5] w-full rounded-2xl" />
+          {userId && <PhotoUpload perfumeId={row.id} />}
+          {!userId && !perfume.image && <p className="mt-3 text-xs text-muted-foreground"><Link href={`/connexion?callbackUrl=/parfum/${perfume.slug}`} className="text-gold hover:underline">Connecte-toi</Link> pour ajouter la photo de ton flacon.</p>}
+        </div>
         <div className="space-y-4">
           <Link href={`/recherche?brand=${perfume.brand.slug}`} className="brand-label hover:underline">{perfume.brand.name}</Link>
           <h1 className="text-balance font-serif text-4xl font-light leading-[1.05] sm:text-6xl">{perfume.name}</h1>
