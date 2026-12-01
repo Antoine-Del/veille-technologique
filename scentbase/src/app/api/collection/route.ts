@@ -2,7 +2,7 @@ import { z } from "zod";
 import { error, handler, json } from "@/lib/api";
 import { prisma } from "@/lib/prisma";
 import { collectionInsights, collectionStats } from "@/lib/domain/collection-stats";
-import { getCatalog, getUserCollection } from "@/lib/services/perfume-service";
+import { getComplementaryCandidates, getUserCollection } from "@/lib/services/perfume-service";
 
 export const dynamic = "force-dynamic";
 export const GET = handler(async (userId) => {
@@ -13,7 +13,7 @@ export const GET = handler(async (userId) => {
   return json({
     items: collection,
     stats: collectionStats(collection, wears.map((w) => ({ slug: slugOf.get(w.perfumeId) ?? "", count: w._count }))),
-    insights: collectionInsights(collection, await getCatalog()),
+    insights: collectionInsights(collection, await getComplementaryCandidates()),
   });
 }, { auth: true });
 

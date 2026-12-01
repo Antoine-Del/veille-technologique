@@ -90,7 +90,7 @@ export const searchParamsSchema = z.object({
   minIntensity: optionalNumber(1, 5),
   minProjection: optionalNumber(1, 5),
   minLongevity: optionalNumber(1, 5),
-  sort: z.preprocess((v) => (v === "" ? undefined : v), z.enum(["relevance", "name", "year", "rating", "price"]).optional()),
+  sort: z.preprocess((v) => (v === "" ? undefined : v), z.enum(["relevance", "popular", "name", "year", "rating", "price"]).optional()),
   page: z.coerce.number().int().min(1).max(500).default(1),
 });
 export type SearchParams = z.infer<typeof searchParamsSchema>;

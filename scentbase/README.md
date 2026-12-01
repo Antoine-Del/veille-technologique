@@ -180,12 +180,23 @@ Les tests e2e attendent une base seedée (`npm run db:seed`). Playwright démarr
 3. Le build lance `prisma generate && next build`. Appliquer le schéma une fois avec `npx prisma db push` (ou `migrate deploy`), puis `npm run db:seed`.
 4. Pour Google : ajouter `https://<domaine>/api/auth/callback/google` aux URI de redirection autorisées.
 
-## 11. Déploiement sur Coolify (Docker)
+## 11. Catalogue (≈ 40 000 parfums)
+
+Le catalogue est importé automatiquement depuis le jeu de données **Parfumo** publié par le projet TidyTuesday (2024-12-10, extrait de Kaggle) : nom, marque, année, concentration, accords, pyramide, parfumeurs, note moyenne et nombre de votes. Seules les fiches avec accords ou notes sont gardées. Les après-rasages, déodorants et brumes sont écartés.
+
+- `npm run catalog:import` : télécharge et importe (idempotent ; une 2ᵉ exécution ne rafraîchit que les notes).
+- `npm run catalog:import -- --file=parfumo.csv` : depuis un fichier local.
+- Au démarrage du conteneur, l'import tourne en arrière-plan si la base contient moins de 1 000 parfums (`CATALOG_AUTO_IMPORT=false` pour désactiver).
+- Les fiches de démonstration et les ajouts manuels ne sont jamais écrasés (dédoublonnage marque + nom + concentration).
+- Ce jeu ne contient ni photo, ni saison, ni occasion, ni projection ou longévité : ces champs s'affichent « Non renseigné » et l'app montre un flacon dessiné. Les classements déduisent prudemment « été » et « soirée » des accords quand la fiche ne le dit pas.
+- Ces données sont une copie d'un site communautaire. Vérifie leur licence et les conditions de Parfumo avant tout usage commercial.
+
+## 12. Déploiement sur Coolify (Docker)
 
 Le `Dockerfile` construit l'image de production. Au démarrage, `docker-entrypoint.sh` synchronise le schéma (`prisma db push`), lance le seed (idempotent, désactivable avec `SEED_ON_START=false`), puis démarre Next.js sur le port 3000.
 
 Réglages Coolify : build pack **Dockerfile**, *Base directory* `/scentbase`, port `3000`, health check `/api/health` avec un *start period* de 180 s. Ajouter une base PostgreSQL dans le même projet et renseigner les variables du §4 (`DATABASE_URL` = URL interne de la base).
 
-## 12. Pistes
+## 13. Pistes
 
 Stockage d'images d'avis (Vercel Blob / Supabase Storage), modération, migration vers Meilisearch si le catalogue grossit (l'interface `searchPerfumes` est isolée), historique de prix multi-revendeurs, PWA hors ligne.

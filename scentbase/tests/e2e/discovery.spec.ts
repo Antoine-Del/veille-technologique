@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
 
-test("recherche par note puis ouverture d'une fiche parfum", async ({ page }) => {
+test("recherche puis ouverture d'une fiche parfum", async ({ page }) => {
   await page.goto("/");
-  await page.getByLabel("Rechercher un parfum").fill("vétiver");
+  await page.getByLabel("Rechercher un parfum").fill("terre hermès");
   await page.getByRole("button", { name: "Chercher" }).click();
   await expect(page).toHaveURL(/recherche\?q=/);
   await expect(page.getByTestId("result-count")).toContainText("parfum");
@@ -14,6 +14,12 @@ test("recherche par note puis ouverture d'une fiche parfum", async ({ page }) =>
   await expect(page.getByText("Données inspirées de Fragrantica").first()).toBeVisible();
   // Donnée absente → « Non renseigné », jamais inventée
   await expect(page.getByText("Non renseigné").first()).toBeVisible();
+});
+
+test("catalogue : recherche par note sur tout le catalogue", async ({ page }) => {
+  await page.goto("/recherche?note=Vétiver");
+  await expect(page.getByTestId("result-count")).toContainText("parfum");
+  await expect(page.locator("article").first()).toBeVisible();
 });
 
 test("filtres : parfums d'hiver au profil cuiré", async ({ page }) => {

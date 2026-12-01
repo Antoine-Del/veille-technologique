@@ -1,3 +1,4 @@
+import type { Prisma } from "@prisma/client";
 import { prisma } from "../prisma";
 import { perfumeFullInclude, toNormalized, type NormalizedPerfume } from "../fragrance-data-provider";
 import { cached, getCache } from "../fragrance-data-provider/cache";
@@ -19,19 +20,53 @@ export async function getPerfumeBySlug(slug: string) {
   });
 }
 
-/**
- * Catalogue complet normalisé, utilisé par les moteurs de similarité et de recommandation.
- * Mis en cache 60 s (la base reste la source de vérité).
- */
-export async function getCatalog(): Promise<NormalizedPerfume[]> {
-  return cached(getCache(), "catalog:v1", 60, async () => {
-    const rows = await prisma.perfume.findMany({ include: perfumeFullInclude, orderBy: { name: "asc" } });
+/** Ordre « vitrine » : fiches avec photo d'abord, puis les plus votées. */
+export const SHOWCASE_ORDER: Prisma.PerfumeOrderByWithRelationInput[] = [
+  { imageUrl: { sort: "asc", nulls: "last" } },
+  { sourceRatingCount: { sort: "desc", nulls: "last" } },
+  { name: "asc" },
+];
+
+export async function getPerfumesBySlugs(slugs: string[]): Promise<NormalizedPerfume[]> {
+  if (!slugs.length) return [];
+  const rows = await prisma.perfume.findMany({ where: { slug: { in: slugs } }, include: perfumeFullInclude });
+  const bySlug = new Map(rows.map((r) => [r.slug, toNormalized(r)]));
+  return slugs.map((s) => bySlug.get(s)).filter((p): p is NormalizedPerfume => !!p);
+}
+
+/** Parfums populaires (photo d'abord), mis en cache 5 min. */
+export async function getPopular(limit: number): Promise<NormalizedPerfume[]> {
+  return cached(getCache(), `popular:${limit}`, 300, async () => {
+    const rows = await prisma.perfume.findMany({ include: perfumeFullInclude, orderBy: SHOWCASE_ORDER, take: limit });
     return rows.map(toNormalized);
   });
 }
 
+/**
+ * Candidats pour la similarité : parfums partageant un des 3 accords dominants ou la famille,
+ * les plus populaires d'abord. Évite de charger tout le catalogue (20 000+ fiches).
+ */
+export async function getSimilarityCandidates(target: NormalizedPerfume, limit = 600): Promise<NormalizedPerfume[]> {
+  const top = [...target.accords].sort((a, b) => b.strength - a.strength).slice(0, 3).map((a) => a.slug);
+  const or: Prisma.PerfumeWhereInput[] = [];
+  if (top.length) or.push({ accords: { some: { accord: { slug: { in: top } }, strength: { gte: 50 } } } });
+  if (target.family) or.push({ family: { slug: target.family.slug } });
+  if (!or.length) return [];
+  const rows = await prisma.perfume.findMany({
+    where: { slug: { not: target.slug }, OR: or },
+    include: perfumeFullInclude,
+    orderBy: SHOWCASE_ORDER,
+    take: limit,
+  });
+  return rows.map(toNormalized);
+}
+
+/** Candidats pour les parfums complémentaires et les alertes de collection. */
+export const getComplementaryCandidates = (limit = 800) => getPopular(limit);
+
 export async function invalidateCatalog() {
-  await getCache().delete("catalog:v1");
+  const cache = getCache();
+  await Promise.all([8, 800, 3000].map((n) => cache.delete(`popular:${n}`)));
 }
 
 export async function getUserCollection(userId: string) {
@@ -81,13 +116,10 @@ export async function getTrending(limit = 12) {
   for (const w of wears) score.set(w.perfumeId, (score.get(w.perfumeId) ?? 0) + w._count);
   for (const a of adds) score.set(a.perfumeId, (score.get(a.perfumeId) ?? 0) + 2 * a._count);
   for (const w of wishes) score.set(w.perfumeId, (score.get(w.perfumeId) ?? 0) + 1.5 * w._count);
-  const catalog = await getCatalog();
-  const ids = new Map((await prisma.perfume.findMany({ select: { id: true, slug: true } })).map((p) => [p.slug, p.id]));
-  return catalog
-    .map((p) => ({ perfume: p, score: score.get(ids.get(p.slug) ?? "") ?? 0 }))
-    .filter((x) => x.score > 0)
-    .sort((a, b) => b.score - a.score)
-    .slice(0, limit);
+  const topIds = [...score.entries()].sort((a, b) => b[1] - a[1]).slice(0, limit);
+  const rows = await prisma.perfume.findMany({ where: { id: { in: topIds.map(([id]) => id) } }, include: perfumeFullInclude });
+  const byId = new Map(rows.map((r) => [r.id, toNormalized(r)]));
+  return topIds.filter(([id]) => byId.has(id)).map(([id, sc]) => ({ perfume: byId.get(id)!, score: sc }));
 }
 
 export async function getNewReleases(limit = 12) {

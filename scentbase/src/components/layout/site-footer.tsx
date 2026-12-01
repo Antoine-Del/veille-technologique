@@ -16,7 +16,7 @@ export function SiteFooter() {
         </ul>
         <div className="space-y-2 text-xs">
           <p>
-            <span className="text-gold">Données inspirées de Fragrantica.</span> Les pyramides, accords et photos de flacons proviennent de fiches publiques. Les photos sont affichées depuis leur source, sans copie.
+            <span className="text-gold">Données inspirées de Fragrantica et de Parfumo.</span> Le catalogue provient du jeu de données Parfumo publié par TidyTuesday. Les photos de flacons sont affichées depuis Fragrantica, sans copie. Chaque fiche indique sa source.
             Ils sont récupérés à la demande, mis en cache et cités avec leur source.
           </p>
           <p>Les prix affichés sont indicatifs. Aucun achat n’est possible dans l’application.</p>

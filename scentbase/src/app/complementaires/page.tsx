@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getCurrentUserId } from "@/lib/auth";
-import { getCatalog, getUserCollection } from "@/lib/services/perfume-service";
+import { getComplementaryCandidates, getUserCollection } from "@/lib/services/perfume-service";
 import { findComplementary } from "@/lib/domain/similarity";
 import { seasonName } from "@/lib/taxonomy";
 import { PerfumeCard } from "@/components/perfume/perfume-card";
@@ -19,7 +19,7 @@ export default async function ComplementaryPage() {
       </div>
     );
   }
-  const [collection, catalog] = await Promise.all([getUserCollection(userId), getCatalog()]);
+  const [collection, catalog] = await Promise.all([getUserCollection(userId), getComplementaryCandidates()]);
   const results = findComplementary(collection.map((c) => c.perfume), catalog, 12);
   return (
     <div className="space-y-8">
@@ -41,6 +41,7 @@ export default async function ComplementaryPage() {
                 <p className="text-xs text-muted-foreground">
                   {r.fillsSeasons.length > 0 && <>Comble : {r.fillsSeasons.map(seasonName).join(", ")}. </>}
                   {r.newFamily && "Nouvelle famille. "}
+                  {r.newAccord && `Nouvel accord dominant : ${r.newAccord.toLowerCase()}. `}
                   Proximité max. {Math.round(r.maxSimilarity * 100)}%
                 </p>
               }

@@ -16,7 +16,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test --trace off",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "catalog:import": "tsx scripts/catalog-import.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

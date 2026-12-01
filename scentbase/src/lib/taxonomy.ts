@@ -71,17 +71,23 @@ export const ACCORDS: { slug: string; name: string; color: string }[] = [
   { slug: "tobacco", name: "Tabac", color: "#7b5b3a" },
   { slug: "oud", name: "Oud", color: "#4a3328" },
   { slug: "aquatic", name: "Aquatique", color: "#5ea4c9" },
+  { slug: "gourmand", name: "Gourmand", color: "#c69063" },
+  { slug: "creamy", name: "Crémeux", color: "#e6d8bd" },
+  { slug: "resinous", name: "Résineux", color: "#a0642c" },
+  { slug: "synthetic", name: "Synthétique", color: "#a9b4c2" },
+  { slug: "chypre", name: "Chypré", color: "#6d7f4f" },
+  { slug: "fougere", name: "Fougère", color: "#6c8f74" },
 ];
 
 /** Accords considérés comme « lourds » : jamais recommandés en pleine chaleur sauf demande explicite. */
 export const HEAVY_ACCORDS = new Set([
-  "vanilla", "leather", "sweet", "amber", "caramel", "boozy", "tobacco", "oud", "animalic", "coconut",
+  "vanilla", "leather", "sweet", "amber", "caramel", "boozy", "tobacco", "oud", "animalic", "coconut", "gourmand", "resinous",
 ]);
 /** Accords gourmands. */
-export const GOURMAND_ACCORDS = new Set(["vanilla", "sweet", "caramel", "coconut", "boozy"]);
+export const GOURMAND_ACCORDS = new Set(["vanilla", "sweet", "caramel", "coconut", "boozy", "gourmand"]);
 /** Accords frais / estivaux. */
 export const FRESH_ACCORDS = new Set([
-  "citrus", "fresh", "fresh-spicy", "aromatic", "green", "aquatic", "mineral", "lavender", "fruity",
+  "citrus", "fresh", "fresh-spicy", "aromatic", "green", "aquatic", "mineral", "lavender", "fruity", "fougere",
 ]);
 
 export const TIME_OF_DAY = [

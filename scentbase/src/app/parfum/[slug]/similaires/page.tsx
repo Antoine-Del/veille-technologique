@@ -1,16 +1,15 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getCatalog } from "@/lib/services/perfume-service";
+import { getPerfumesBySlugs, getSimilarityCandidates } from "@/lib/services/perfume-service";
 import { findSimilar } from "@/lib/domain/similarity";
 import { PerfumeCard } from "@/components/perfume/perfume-card";
 
 export const dynamic = "force-dynamic";
 
 export default async function SimilarPage({ params }: { params: { slug: string } }) {
-  const catalog = await getCatalog();
-  const target = catalog.find((p) => p.slug === params.slug);
+  const [target] = await getPerfumesBySlugs([params.slug]);
   if (!target) notFound();
-  const results = findSimilar(target, catalog, 24, 0.25);
+  const results = findSimilar(target, await getSimilarityCandidates(target, 1500), 24, 0.25);
   return (
     <div className="space-y-8">
       <header>
@@ -38,7 +37,7 @@ export default async function SimilarPage({ params }: { params: { slug: string }
           ))}
         </div>
       )}
-      <p className="text-xs text-muted-foreground">Données inspirées de Fragrantica.</p>
+      <p className="text-xs text-muted-foreground">Données : Fragrantica et Parfumo.</p>
     </div>
   );
 }

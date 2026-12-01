@@ -3,7 +3,9 @@ import { ArrowRight, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PerfumeGrid } from "@/components/perfume/perfume-card";
 import { PerfumeImage } from "@/components/perfume/perfume-image";
-import { getCatalog, getNewReleases } from "@/lib/services/perfume-service";
+import { prisma } from "@/lib/prisma";
+import { perfumeFullInclude, toNormalized } from "@/lib/fragrance-data-provider";
+import { getNewReleases, getPerfumesBySlugs, getPopular } from "@/lib/services/perfume-service";
 import { ACCORDS, SEASONS } from "@/lib/taxonomy";
 
 export const dynamic = "force-dynamic";
@@ -12,9 +14,17 @@ export const dynamic = "force-dynamic";
 const SHOWCASE = ["chanel-bleu-de-chanel-edt", "tom-ford-ombre-leather", "hermes-terre-d-hermes-edt"];
 
 export default async function HomePage() {
-  const [catalog, news] = await Promise.all([getCatalog(), getNewReleases(4)]);
-  const usedAccords = ACCORDS.filter((a) => catalog.some((p) => p.accords.some((x) => x.slug === a.slug && x.strength >= 60)));
-  const showcase = SHOWCASE.map((s) => catalog.find((p) => p.slug === s)).filter((p): p is NonNullable<typeof p> => !!p);
+  const [popular, news, showcase, seasonal, accordRows, total] = await Promise.all([
+    getPopular(8),
+    getNewReleases(4),
+    getPerfumesBySlugs(SHOWCASE),
+    prisma.perfume.findMany({ where: { seasons: { some: {} }, imageUrl: { not: null } }, include: perfumeFullInclude }).then((r) => r.map(toNormalized)),
+    prisma.accord.findMany({ where: { perfumes: { some: { strength: { gte: 60 } } } }, select: { slug: true } }),
+    prisma.perfume.count(),
+  ]);
+  const usedSlugs = new Set(accordRows.map((a) => a.slug));
+  const usedAccords = ACCORDS.filter((a) => usedSlugs.has(a.slug));
+  const catalog = seasonal;
   // Un flacon représentatif par saison, sans doublon d'une saison à l'autre
   const used = new Set<string>();
   const seasonStars = Object.fromEntries(
@@ -35,7 +45,7 @@ export default async function HomePage() {
             Ta collection, <em className="text-gold">sublimée</em>. Le bon parfum, chaque jour.
           </h1>
           <p className="mt-6 max-w-[34rem] text-pretty text-lg leading-relaxed text-muted-foreground">
-            Pyramides olfactives, accords, saisons, occasions, projection et longévité. Tu tiens ton journal de port et tu reçois des conseils qui tiennent compte de la météo.
+            {new Intl.NumberFormat("fr-FR").format(total)} parfums, leurs pyramides olfactives et leurs accords. Tu tiens ton journal de port et tu reçois des conseils qui tiennent compte de la météo.
           </p>
           <form action="/recherche" className="mt-8 flex max-w-xl gap-2" role="search">
             <input
@@ -78,14 +88,13 @@ export default async function HomePage() {
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
           {SEASONS.map((s) => {
             const star = seasonStars[s.slug];
-            const count = catalog.filter((p) => (p.seasons[s.slug] ?? 0) >= 60).length;
             return (
               <Link key={s.slug} href={`/recherche?season=${s.slug}`} className="group relative overflow-hidden rounded-lg border bg-card transition-colors hover:border-gold/60">
                 {star && <PerfumeImage perfume={star} sizes="25vw" className="aspect-[5/4] opacity-90 transition-opacity group-hover:opacity-100" />}
                 <div className="flex items-end justify-between gap-2 p-4">
                   <div>
                     <p className="font-serif text-2xl leading-none">{s.name}</p>
-                    <p className="mt-1.5 text-xs text-muted-foreground">{count} parfum{count > 1 ? "s" : ""} adapté{count > 1 ? "s" : ""}</p>
+                    <p className="mt-1.5 text-xs text-muted-foreground">Voir la sélection</p>
                   </div>
                   <ArrowRight aria-hidden className="h-4 w-4 shrink-0 text-gold transition-transform duration-300 group-hover:translate-x-1" />
                 </div>
@@ -118,11 +127,11 @@ export default async function HomePage() {
 
       <section aria-labelledby="catalogue">
         <div className="mb-6 flex items-end justify-between gap-4">
-          <h2 id="catalogue" className="text-3xl font-light sm:text-4xl">Tout le catalogue</h2>
+          <h2 id="catalogue" className="text-3xl font-light sm:text-4xl">Les plus populaires</h2>
           <Link href="/recherche" className="inline-flex min-h-11 items-center text-sm text-gold hover:underline">Recherche avancée</Link>
         </div>
-        <PerfumeGrid perfumes={catalog.slice(0, 8)} />
-        <p className="mt-4 text-xs text-muted-foreground">Données et photos : Fragrantica.</p>
+        <PerfumeGrid perfumes={popular} />
+        <p className="mt-4 text-xs text-muted-foreground">Données : Fragrantica et Parfumo. Photos : Fragrantica.</p>
       </section>
     </div>
   );

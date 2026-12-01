@@ -6,7 +6,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { toNormalized } from "@/lib/fragrance-data-provider";
-import { getCatalog, getCommunityRating, getPerfumeBySlug, getUserPerfumeState } from "@/lib/services/perfume-service";
+import { getCommunityRating, getPerfumeBySlug, getSimilarityCandidates, getUserPerfumeState } from "@/lib/services/perfume-service";
 import { cheaperAlternatives, findSimilar } from "@/lib/domain/similarity";
 import { suitedSeasons } from "@/lib/domain/profile";
 import { retailerLinks } from "@/lib/retailers";
@@ -50,16 +50,25 @@ export default async function PerfumePage({ params }: { params: { slug: string }
   const perfume = toNormalized(row);
   const session = await getServerSession(authOptions);
   const userId = session?.user?.id ?? null;
-  const [state, community, catalog, myLikes] = await Promise.all([
+  const [state, community, candidates, myLikes] = await Promise.all([
     getUserPerfumeState(userId, row.id),
     getCommunityRating(row.id),
-    getCatalog(),
+    getSimilarityCandidates(perfume),
     userId ? prisma.reviewLike.findMany({ where: { userId, review: { perfumeId: row.id } }, select: { reviewId: true } }) : [],
   ]);
   const liked = new Set(myLikes.map((l) => l.reviewId));
-  const similar = findSimilar(perfume, catalog, 4);
-  const cheaper = cheaperAlternatives(perfume, catalog, 4);
+  const similar = findSimilar(perfume, candidates, 4);
+  const cheaper = cheaperAlternatives(perfume, candidates, 4);
   const allSeasons = suitedSeasons(perfume, 60).length === 4;
+  const missingIdentity = [
+    !perfume.concentration && "concentration",
+    !perfume.year && "année",
+    !perfume.gender && "genre",
+    !perfume.family && "famille olfactive",
+    !perfume.description && "description",
+  ].filter((x): x is string => !!x);
+  const hasUsage = Object.keys(perfume.seasons).length > 0 || Object.keys(perfume.occasions).length > 0 || perfume.timeOfDay.length > 0;
+  const hasPerformance = [perfume.projection, perfume.longevity, perfume.sillage, perfume.intensity].some((v) => v != null);
   const price = row.prices[0];
 
   return (
@@ -71,14 +80,19 @@ export default async function PerfumePage({ params }: { params: { slug: string }
           <Link href={`/recherche?brand=${perfume.brand.slug}`} className="brand-label hover:underline">{perfume.brand.name}</Link>
           <h1 className="text-balance font-serif text-4xl font-light leading-[1.05] sm:text-6xl">{perfume.name}</h1>
           <div className="flex flex-wrap gap-2">
-            <Badge variant="gold">{concentrationName(perfume.concentration)}</Badge>
-            <Badge>{perfume.year ?? `Année : ${NOT_PROVIDED}`}</Badge>
-            <Badge>{genderName(perfume.gender)}</Badge>
-            <Badge variant="outline">{perfume.family?.name ?? `Famille : ${NOT_PROVIDED}`}</Badge>
+            {perfume.concentration && <Badge variant="gold">{concentrationName(perfume.concentration)}</Badge>}
+            {perfume.year && <Badge>{perfume.year}</Badge>}
+            {perfume.gender && <Badge>{genderName(perfume.gender)}</Badge>}
+            {perfume.family && <Badge variant="outline">{perfume.family.name}</Badge>}
             {row.origin === "USER" && <Badge variant="warning">Ajout manuel</Badge>}
           </div>
           {perfume.perfumers.length > 0 && <p className="text-sm text-muted-foreground">Parfumeur·se·s : {perfume.perfumers.join(", ")}</p>}
-          <p className="max-w-prose leading-relaxed text-foreground/85">{perfume.description ?? `Description : ${NOT_PROVIDED}`}</p>
+          {perfume.description && <p className="max-w-prose leading-relaxed text-foreground/85">{perfume.description}</p>}
+          {missingIdentity.length > 0 && (
+            <p className="text-sm text-muted-foreground">
+              {missingIdentity.join(", ").replace(/^./, (c) => c.toUpperCase())} : {NOT_PROVIDED.toLowerCase()}.
+            </p>
+          )}
 
           <dl className="grid grid-cols-2 gap-4 rounded-lg border bg-card p-4 sm:max-w-md">
             <div>
@@ -89,9 +103,9 @@ export default async function PerfumePage({ params }: { params: { slug: string }
               <dd className="text-xs text-muted-foreground">{community.count} avis</dd>
             </div>
             <div>
-              <dt className="text-xs uppercase tracking-wider text-muted-foreground">Note Fragrantica</dt>
+              <dt className="text-xs uppercase tracking-wider text-muted-foreground">Note {perfume.source.name === "Scentbase" ? "de la source" : perfume.source.name}</dt>
               <dd className="mt-1 font-serif text-2xl">
-                {perfume.rating != null ? <>{perfume.rating.toFixed(1)}<span className="text-sm text-muted-foreground">/10</span></> : <span className="text-base text-muted-foreground">{NOT_PROVIDED}</span>}
+                {perfume.rating != null ? <><span className="tabular">{perfume.rating.toFixed(1)}</span><span className="text-sm text-muted-foreground">/10</span></> : <span className="text-base text-muted-foreground">{NOT_PROVIDED}</span>}
               </dd>
               <dd className="text-xs text-muted-foreground">{perfume.ratingCount != null ? `${perfume.ratingCount} votes` : NOT_PROVIDED}</dd>
             </div>
@@ -112,42 +126,57 @@ export default async function PerfumePage({ params }: { params: { slug: string }
         </Section>
       </div>
 
-      <div className="grid gap-14 lg:grid-cols-2">
-        <Section title={allSeasons ? "Saisons · toutes saisons" : "Saisons"}>
-          <div className="space-y-3">
-            {SEASONS.map((s) => <ScoreBar key={s.slug} label={s.name} value={perfume.seasons[s.slug]} />)}
-          </div>
-          <div className="mt-6">
-            <p className="mb-2 text-xs uppercase tracking-wider text-muted-foreground">Moment de la journée</p>
-            <div className="flex gap-2">
-              {perfume.timeOfDay.length
-                ? TIME_OF_DAY.map((t) => (
-                    <Badge key={t.value} variant={perfume.timeOfDay.includes(t.value) ? "gold" : "outline"}>{timeOfDayName(t.value)}</Badge>
-                  ))
-                : <span className="text-sm text-muted-foreground">{NOT_PROVIDED}</span>}
+      {hasUsage ? (
+        <div className="grid gap-14 lg:grid-cols-2">
+          <Section title={allSeasons ? "Saisons · toutes saisons" : "Saisons"}>
+            {Object.keys(perfume.seasons).length ? (
+              <div className="space-y-3">
+                {SEASONS.map((s) => <ScoreBar key={s.slug} label={s.name} value={perfume.seasons[s.slug]} />)}
+              </div>
+            ) : (
+              <p className="text-muted-foreground">{NOT_PROVIDED}</p>
+            )}
+            <div className="mt-6">
+              <p className="mb-2 text-xs uppercase tracking-wider text-muted-foreground">Moment de la journée</p>
+              <div className="flex gap-2">
+                {perfume.timeOfDay.length
+                  ? TIME_OF_DAY.map((t) => (
+                      <Badge key={t.value} variant={perfume.timeOfDay.includes(t.value) ? "gold" : "outline"}>{timeOfDayName(t.value)}</Badge>
+                    ))
+                  : <span className="text-sm text-muted-foreground">{NOT_PROVIDED}</span>}
+              </div>
             </div>
-          </div>
-        </Section>
-        <Section title="Occasions">
-          {Object.keys(perfume.occasions).length ? (
-            <div className="space-y-3">
-              {OCCASIONS.map((o) => <ScoreBar key={o.slug} label={o.name} value={perfume.occasions[o.slug]} />)}
-            </div>
-          ) : (
-            <p className="text-muted-foreground">{NOT_PROVIDED}</p>
-          )}
-        </Section>
-      </div>
-
-      <Section title="Performance">
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          <ScaleMeter label="Projection" value={perfume.projection} scale={PROJECTION_SCALE} />
-          <ScaleMeter label="Longévité" value={perfume.longevity} scale={LONGEVITY_SCALE} />
-          <ScaleMeter label="Sillage" value={perfume.sillage} scale={SILLAGE_SCALE} />
-          <ScaleMeter label="Intensité" value={perfume.intensity} scale={INTENSITY_SCALE} />
+          </Section>
+          <Section title="Occasions">
+            {Object.keys(perfume.occasions).length ? (
+              <div className="space-y-3">
+                {OCCASIONS.map((o) => <ScoreBar key={o.slug} label={o.name} value={perfume.occasions[o.slug]} />)}
+              </div>
+            ) : (
+              <p className="text-muted-foreground">{NOT_PROVIDED}</p>
+            )}
+          </Section>
         </div>
-        <p className="mt-4 text-xs text-muted-foreground">Échelle de 1 à 5 qui résume la perception communautaire. Données inspirées de Fragrantica.</p>
-      </Section>
+      ) : null}
+
+      {hasPerformance ? (
+        <Section title="Performance">
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            <ScaleMeter label="Projection" value={perfume.projection} scale={PROJECTION_SCALE} />
+            <ScaleMeter label="Longévité" value={perfume.longevity} scale={LONGEVITY_SCALE} />
+            <ScaleMeter label="Sillage" value={perfume.sillage} scale={SILLAGE_SCALE} />
+            <ScaleMeter label="Intensité" value={perfume.intensity} scale={INTENSITY_SCALE} />
+          </div>
+          <p className="mt-4 text-xs text-muted-foreground">Échelle de 1 à 5 qui résume la perception communautaire. Source : {perfume.source.name}.</p>
+        </Section>
+      ) : null}
+
+      {!hasUsage || !hasPerformance ? (
+        <p className="rounded-lg border border-dashed px-5 py-4 text-sm text-muted-foreground">
+          {[!hasUsage && "saisons, occasions et moment de la journée", !hasPerformance && "projection, longévité, sillage et intensité"].filter(Boolean).join(" ; ")} :{" "}
+          {NOT_PROVIDED.toLowerCase()} pour ce parfum dans la source.
+        </p>
+      ) : null}
 
       <Section title="Prix indicatif">
         <div className="flex flex-col gap-4 rounded-lg border bg-card p-5 sm:flex-row sm:items-center sm:justify-between">

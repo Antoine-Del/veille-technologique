@@ -104,6 +104,7 @@ export function findComplementary(collection: Perfume[], candidates: Perfume[], 
     if (p.family) familyCount[p.family.slug] = (familyCount[p.family.slug] ?? 0) + 1;
   }
   const n = Math.max(1, collection.length);
+  const ownedTopAccords = new Set(collection.flatMap((p) => [...p.accords].sort((a, b) => b.strength - a.strength).slice(0, 2).map((a) => a.slug)));
 
   return candidates
     .filter((c) => !owned.has(c.slug))
@@ -113,10 +114,12 @@ export function findComplementary(collection: Perfume[], candidates: Perfume[], 
         (s) => (c.seasons[s] ?? 0) >= 60 && seasonCoverage[s] / n < 0.35,
       );
       const newFamily = c.family ? !familyCount[c.family.slug] : false;
-      const score = (1 - maxSim) * 0.5 + (gaps.length / 4) * 0.35 + (newFamily ? 0.15 : 0);
-      return { perfume: c, score: Math.round(score * 1000) / 1000, maxSimilarity: maxSim, fillsSeasons: gaps as string[], newFamily };
+      const lead = [...c.accords].sort((a, b) => b.strength - a.strength)[0];
+      const newAccord = lead && !ownedTopAccords.has(lead.slug) ? lead.name : null;
+      const score = (1 - maxSim) * 0.45 + (gaps.length / 4) * 0.35 + (newFamily ? 0.1 : 0) + (newAccord ? 0.1 : 0);
+      return { perfume: c, score: Math.round(score * 1000) / 1000, maxSimilarity: maxSim, fillsSeasons: gaps as string[], newFamily, newAccord };
     })
-    .filter((r) => r.maxSimilarity < 0.6 && (r.fillsSeasons.length > 0 || r.newFamily))
+    .filter((r) => r.maxSimilarity < 0.6 && (r.fillsSeasons.length > 0 || r.newFamily || r.newAccord))
     .sort((a, b) => b.score - a.score)
     .slice(0, limit);
 }

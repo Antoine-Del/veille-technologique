@@ -48,9 +48,9 @@ export default async function SearchPage({ searchParams }: { searchParams: SP })
             <Filter label="Saison" name="season" value={params.season} options={SEASONS.map((s) => [s.slug, s.name])} />
             <Filter label="Occasion" name="occasion" value={params.occasion} options={OCCASIONS.map((o) => [o.slug, o.name])} />
             <Filter label="Famille" name="family" value={params.family} options={options.families.map((f) => [f.slug, f.name])} />
-            <Filter label="Note" name="note" value={params.note} options={options.notes.map((n) => [n.slug, n.name])} />
+            <Suggest label="Note" name="note" value={params.note} placeholder="ex. Vétiver" options={options.notes.map((n) => n.name)} />
             <Filter label="Accord" name="accord" value={params.accord} options={options.accords.map((a) => [a.slug, a.name])} />
-            <Filter label="Marque" name="brand" value={params.brand} options={options.brands.map((b) => [b.slug, b.name])} />
+            <Suggest label="Marque" name="brand" value={params.brand} placeholder="ex. Chanel" options={options.brands.map((b) => b.name)} />
             <div className="space-y-1.5">
               <Label htmlFor="maxPrice">Prix max (€)</Label>
               <Input id="maxPrice" name="maxPrice" type="number" min={0} defaultValue={params.maxPrice} placeholder="ex. 100" />
@@ -62,7 +62,7 @@ export default async function SearchPage({ searchParams }: { searchParams: SP })
               label="Trier par"
               name="sort"
               value={params.sort}
-              placeholder="Pertinence"
+              placeholder="Popularité"
               options={[["name", "Nom"], ["year", "Année (récent)"], ["rating", "Note communautaire"], ["price", "Prix croissant"]]}
             />
           </div>
@@ -74,7 +74,7 @@ export default async function SearchPage({ searchParams }: { searchParams: SP })
       </form>
 
       <p className="text-sm text-muted-foreground" data-testid="result-count">
-        {total} parfum{total > 1 ? "s" : ""}
+        {new Intl.NumberFormat("fr-FR").format(total)} parfum{total > 1 ? "s" : ""}
       </p>
       <PerfumeGrid perfumes={results} empty="Aucun parfum ne correspond à ces critères." />
 
@@ -92,7 +92,7 @@ export default async function SearchPage({ searchParams }: { searchParams: SP })
           Le parfum n’est pas dans la base ? <Link href="/collection/ajouter" className="text-gold hover:underline">Ajoute-le manuellement</Link>.
         </p>
       )}
-      <p className="text-xs text-muted-foreground">Données inspirées de Fragrantica.</p>
+      <p className="text-xs text-muted-foreground">Données : Fragrantica et Parfumo.</p>
     </div>
   );
 }
@@ -107,6 +107,19 @@ function Filter({ label, name, value, options, placeholder = "Tous" }: { label: 
           <option key={v} value={v}>{l}</option>
         ))}
       </Select>
+    </div>
+  );
+}
+
+/** Champ libre avec suggestions (marques et notes : trop nombreuses pour une liste déroulante) */
+function Suggest({ label, name, value, options, placeholder }: { label: string; name: string; value?: string; options: string[]; placeholder?: string }) {
+  return (
+    <div className="space-y-1.5">
+      <Label htmlFor={name}>{label}</Label>
+      <Input id={name} name={name} defaultValue={value} list={`${name}-options`} placeholder={placeholder} autoComplete="off" />
+      <datalist id={`${name}-options`}>
+        {options.map((o) => <option key={o} value={o} />)}
+      </datalist>
     </div>
   );
 }

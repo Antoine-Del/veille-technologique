@@ -3,7 +3,7 @@ import Link from "next/link";
 import { AlertTriangle, LayoutGrid, Lightbulb, List, Plus, Sparkles } from "lucide-react";
 import { requireUserId } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { getCatalog, getUserCollection } from "@/lib/services/perfume-service";
+import { getComplementaryCandidates, getUserCollection } from "@/lib/services/perfume-service";
 import { collectionInsights, collectionStats } from "@/lib/domain/collection-stats";
 import { concentrationName, NOT_PROVIDED, SEASONS } from "@/lib/taxonomy";
 import { mainAccords } from "@/lib/domain/profile";
@@ -20,7 +20,7 @@ export default async function CollectionPage({ searchParams }: { searchParams: {
   const view = searchParams.vue === "liste" ? "list" : "grid";
   const [items, catalog, wearGroups] = await Promise.all([
     getUserCollection(userId),
-    getCatalog(),
+    getComplementaryCandidates(),
     prisma.wearLog.groupBy({ by: ["perfumeId"], where: { userId }, _count: true }),
   ]);
   const collection = items.map((i) => i.perfume);

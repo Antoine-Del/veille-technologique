@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Trophy } from "lucide-react";
 import { prisma } from "@/lib/prisma";
-import { getCatalog } from "@/lib/services/perfume-service";
+import { getPerfumesBySlugs } from "@/lib/services/perfume-service";
 import { comparePerfumes } from "@/lib/domain/comparison";
 import { mainAccords, suitedSeasons } from "@/lib/domain/profile";
 import {
@@ -16,9 +16,8 @@ export const metadata: Metadata = { title: "Comparateur" };
 export const dynamic = "force-dynamic";
 
 export default async function ComparePage({ searchParams }: { searchParams: { p?: string } }) {
-  const catalog = await getCatalog();
   const slugs = [...new Set((searchParams.p ?? "").split(",").filter(Boolean))].slice(0, 4);
-  const list = slugs.map((s) => catalog.find((p) => p.slug === s)).filter((p): p is NonNullable<typeof p> => !!p);
+  const list = await getPerfumesBySlugs(slugs);
   const result = list.length >= 2 ? comparePerfumes(list) : null;
   const ratings = await prisma.review.groupBy({ by: ["perfumeId"], _avg: { rating: true }, _count: true, where: { perfume: { slug: { in: slugs } } } });
   const idBySlug = new Map((await prisma.perfume.findMany({ where: { slug: { in: slugs } }, select: { id: true, slug: true } })).map((p) => [p.slug, p.id]));
@@ -38,7 +37,7 @@ export default async function ComparePage({ searchParams }: { searchParams: { p?
     { label: "Sillage", render: (p) => scaleLabel(SILLAGE_SCALE, p.sillage) },
     { label: "Prix indicatif", render: (p) => (p.price ? `${formatEur(p.price.eur)} / ${p.price.volumeMl} ml` : NOT_PROVIDED), winner: "Lequel est le moins cher (au ml) ?" },
     { label: "Note Scentbase", render: (p) => { const r = ratingOf(p.slug); return r?._count ? `${r._avg.rating!.toFixed(1)}/10 (${r._count})` : NOT_PROVIDED; } },
-    { label: "Note Fragrantica", render: (p) => (p.rating != null ? `${p.rating}/10` : NOT_PROVIDED) },
+    { label: "Note de la source", render: (p) => (p.rating != null ? `${p.rating}/10 (${p.source.name}${p.ratingCount ? `, ${p.ratingCount} votes` : ""})` : NOT_PROVIDED) },
   ];
   const winnerOf = (q?: string) => (q ? result?.highlights.find((h) => h.question === q)?.winnerSlug : null);
 
@@ -48,7 +47,7 @@ export default async function ComparePage({ searchParams }: { searchParams: { p?
         <h1 className="page-title mt-2">Comparateur</h1>
         <p className="mt-2 text-muted-foreground">Choisis de 2 à 4 parfums.</p>
       </header>
-      <ComparePicker options={catalog.map((p) => ({ slug: p.slug, label: `${p.brand.name} ${p.name}` }))} selected={list.map((p) => p.slug)} />
+      <ComparePicker selected={list.map((p) => ({ slug: p.slug, label: `${p.brand.name} ${p.name}` }))} />
 
       {!result ? (
         <p className="rounded-lg border border-dashed p-10 text-center text-muted-foreground">Ajoute au moins deux parfums pour lancer la comparaison.</p>
@@ -102,7 +101,7 @@ export default async function ComparePage({ searchParams }: { searchParams: { p?
           )}
         </>
       )}
-      <p className="text-xs text-muted-foreground">Données inspirées de Fragrantica.</p>
+      <p className="text-xs text-muted-foreground">Données : Fragrantica et Parfumo.</p>
     </div>
   );
 }
