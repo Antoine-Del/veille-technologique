@@ -180,6 +180,12 @@ Les tests e2e attendent une base seedée (`npm run db:seed`). Playwright démarr
 3. Le build lance `prisma generate && next build`. Appliquer le schéma une fois avec `npx prisma db push` (ou `migrate deploy`), puis `npm run db:seed`.
 4. Pour Google : ajouter `https://<domaine>/api/auth/callback/google` aux URI de redirection autorisées.
 
-## 11. Pistes
+## 11. Déploiement sur Coolify (Docker)
+
+Le `Dockerfile` construit l'image de production. Au démarrage, `docker-entrypoint.sh` synchronise le schéma (`prisma db push`), lance le seed (idempotent, désactivable avec `SEED_ON_START=false`), puis démarre Next.js sur le port 3000.
+
+Réglages Coolify : build pack **Dockerfile**, *Base directory* `/scentbase`, port `3000`, health check `/api/health` avec un *start period* de 180 s. Ajouter une base PostgreSQL dans le même projet et renseigner les variables du §4 (`DATABASE_URL` = URL interne de la base).
+
+## 12. Pistes
 
 Stockage d'images d'avis (Vercel Blob / Supabase Storage), modération, migration vers Meilisearch si le catalogue grossit (l'interface `searchPerfumes` est isolée), historique de prix multi-revendeurs, PWA hors ligne.
