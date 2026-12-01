@@ -8,6 +8,7 @@
  * `verified: false` → l'UI affiche « À vérifier sur la source ».
  * Les notes moyennes et nombres d'avis de la source ne sont pas fournis (null → « Non renseigné »).
  * Les prix sont des estimations indicatives (isEstimate = true).
+ * Les photos de flacons sont des liens vers le CDN de Fragrantica (non stockées), créditées à l'affichage.
  */
 import type { NormalizedNote, NormalizedPerfume } from "../../src/lib/fragrance-data-provider/types";
 import { ACCORDS, FAMILIES } from "../../src/lib/taxonomy";
@@ -97,7 +98,7 @@ const family = (slug: string) => {
   return { slug: f.slug, name: f.name };
 };
 
-const fragranticaSearch = (q: string) => `https://www.fragrantica.com/search/?query=${encodeURIComponent(q)}`;
+const FRAGRANTICA = "https://www.fragrantica.com";
 const estimate = (eur: number, volumeMl: number) => ({
   eur,
   volumeMl,
@@ -105,14 +106,17 @@ const estimate = (eur: number, volumeMl: number) => ({
   source: "Estimation indicative (prix public constaté, à vérifier)",
 });
 
-type Seed = Omit<NormalizedPerfume, "source" | "rating" | "ratingCount" | "externalRef" | "notes"> & {
+type Seed = Omit<NormalizedPerfume, "source" | "rating" | "ratingCount" | "externalRef" | "notes" | "image"> & {
   notes: { top: NormalizedNote[]; heart: NormalizedNote[]; base: NormalizedNote[] };
   searchQuery: string;
+  /** Fiche Fragrantica de référence (chemin + identifiant) */
+  fragrantica: { path: string; id: number };
 };
 
 const RAW: Seed[] = [
   {
     slug: "jean-paul-gaultier-scandal-pour-homme-le-parfum",
+    fragrantica: { path: "Jean-Paul-Gaultier/Scandal-Pour-Homme-Le-Parfum", id: 74915 },
     name: "Scandal Pour Homme Le Parfum",
     brand: { slug: "jean-paul-gaultier", name: "Jean Paul Gaultier" },
     year: 2022,
@@ -133,6 +137,7 @@ const RAW: Seed[] = [
   },
   {
     slug: "tom-ford-ombre-leather",
+    fragrantica: { path: "Tom-Ford/Ombre-Leather-2018", id: 50239 },
     name: "Ombré Leather",
     brand: { slug: "tom-ford", name: "Tom Ford" },
     year: 2018,
@@ -153,6 +158,7 @@ const RAW: Seed[] = [
   },
   {
     slug: "coach-for-men",
+    fragrantica: { path: "Coach/Coach-for-Men", id: 45343 },
     name: "Coach for Men",
     brand: { slug: "coach", name: "Coach" },
     year: 2017,
@@ -161,7 +167,7 @@ const RAW: Seed[] = [
     family: family("woody-aromatic"),
     description:
       "Frais, fruité et facile à porter : poire nashi et kumquat pétillants, cœur d'épices fraîches (cardamome, coriandre), fond de vétiver et de daim. Un parfait parfum de tous les jours pour le printemps et l'été.",
-    perfumers: [],
+    perfumers: ["Anne Flipo", "Bruno Jovanovic"],
     timeOfDay: ["MORNING", "DAY"],
     notes: {
       top: notes("nashi-pear", "bergamot", "kumquat"),
@@ -177,6 +183,7 @@ const RAW: Seed[] = [
   },
   {
     slug: "gisada-ambassador-men",
+    fragrantica: { path: "Gisada/Ambassador-Men", id: 58226 },
     name: "Ambassador Men",
     brand: { slug: "gisada", name: "Gisada" },
     year: 2019,
@@ -185,7 +192,7 @@ const RAW: Seed[] = [
     family: family("amber-fougere"),
     description:
       "Un fruité ambré séducteur : pomme et mandarine verte relevées de cardamome, cœur de mangue, lavande et poivre noir, puis un fond de vanille, d'ambre et de vétiver. Il plaît largement et reste polyvalent.",
-    perfumers: [],
+    perfumers: ["Andreas Wilhelm"],
     timeOfDay: ["DAY", "EVENING"],
     notes: {
       top: notes("apple", "green-mandarin", "cardamom", "violet"),
@@ -201,9 +208,10 @@ const RAW: Seed[] = [
   },
   {
     slug: "gisada-gold",
+    fragrantica: { path: "Gisada/Gold", id: 118317 },
     name: "Gold",
     brand: { slug: "gisada", name: "Gisada" },
-    year: null,
+    year: 2025,
     concentration: "EDP",
     gender: "MALE",
     family: family("amber-woody"),
@@ -225,6 +233,7 @@ const RAW: Seed[] = [
   },
   {
     slug: "jean-paul-gaultier-le-male-edt",
+    fragrantica: { path: "Jean-Paul-Gaultier/Le-Male", id: 430 },
     name: "Le Male Eau de Toilette",
     brand: { slug: "jean-paul-gaultier", name: "Jean Paul Gaultier" },
     year: 1995,
@@ -249,6 +258,7 @@ const RAW: Seed[] = [
   },
   {
     slug: "hermes-terre-d-hermes-edt",
+    fragrantica: { path: "Hermes/Terre-d-Hermes", id: 17 },
     name: "Terre d'Hermès Eau de Toilette",
     brand: { slug: "hermes", name: "Hermès" },
     year: 2006,
@@ -273,6 +283,7 @@ const RAW: Seed[] = [
   },
   {
     slug: "chanel-bleu-de-chanel-edt",
+    fragrantica: { path: "Chanel/Bleu-de-Chanel", id: 9099 },
     name: "Bleu de Chanel Eau de Toilette",
     brand: { slug: "chanel", name: "Chanel" },
     year: 2010,
@@ -297,6 +308,7 @@ const RAW: Seed[] = [
   },
   {
     slug: "yves-saint-laurent-l-homme-edt",
+    fragrantica: { path: "Yves-Saint-Laurent/L-Homme", id: 734 },
     name: "L'Homme Eau de Toilette",
     brand: { slug: "yves-saint-laurent", name: "Yves Saint Laurent" },
     year: 2006,
@@ -321,6 +333,7 @@ const RAW: Seed[] = [
   },
   {
     slug: "emporio-armani-stronger-with-you-absolutely",
+    fragrantica: { path: "Giorgio-Armani/Emporio-Armani-Stronger-With-You-Absolutely", id: 64501 },
     name: "Stronger With You Absolutely",
     brand: { slug: "giorgio-armani", name: "Giorgio Armani" },
     year: 2021,
@@ -329,7 +342,7 @@ const RAW: Seed[] = [
     family: family("amber-fougere"),
     description:
       "Rhum et élémi en ouverture, lavande et davana au cœur, puis un fond gourmand de marron glacé et de vanille Bourbon sur du cèdre. Chaleureux, liquoreux, taillé pour l'hiver et les rendez-vous.",
-    perfumers: [],
+    perfumers: ["Cécile Matton"],
     timeOfDay: ["EVENING"],
     notes: {
       top: notes("rum", "elemi", "bergamot"),
@@ -345,6 +358,7 @@ const RAW: Seed[] = [
   },
   {
     slug: "azzaro-the-most-wanted-edp-intense",
+    fragrantica: { path: "Azzaro/The-Most-Wanted", id: 66826 },
     name: "The Most Wanted Eau de Parfum Intense",
     brand: { slug: "azzaro", name: "Azzaro" },
     year: 2021,
@@ -365,9 +379,10 @@ const RAW: Seed[] = [
   },
   {
     slug: "rabanne-1-million-black-edp",
+    fragrantica: { path: "Rabanne/1-Million-Black", id: 136741 },
     name: "1 Million Black Eau de Parfum",
     brand: { slug: "rabanne", name: "Rabanne" },
-    year: null,
+    year: 2026,
     concentration: "EDP",
     gender: "MALE",
     family: family("amber-vanilla"),
@@ -389,15 +404,17 @@ const RAW: Seed[] = [
   },
 ];
 
-export const DEMO_PERFUMES: NormalizedPerfume[] = RAW.map(({ searchQuery, notes: n, ...p }) => ({
+export const DEMO_PERFUMES: NormalizedPerfume[] = RAW.map(({ searchQuery, fragrantica, notes: n, ...p }) => ({
   ...p,
-  externalRef: null,
+  externalRef: `${FRAGRANTICA}/perfume/${fragrantica.path}-${fragrantica.id}.html`,
+  // Visuel : lien vers le CDN d'images de Fragrantica (jamais copié ni stocké), crédité à l'affichage
+  image: { url: `https://fimgs.net/mdimg/perfume/375x500.${fragrantica.id}.jpg`, credit: "Fragrantica" },
   notes: { ...n, general: [] },
   rating: null,
   ratingCount: null,
   source: {
     name: "Fragrantica",
-    url: fragranticaSearch(searchQuery),
+    url: `${FRAGRANTICA}/perfume/${fragrantica.path}-${fragrantica.id}.html`,
     fetchedAt: null,
     verified: false,
   },

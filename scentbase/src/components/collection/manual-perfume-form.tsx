@@ -57,6 +57,11 @@ export function ManualPerfumeForm() {
           {SEASONS.map((s) => <label key={s.slug} className="flex items-center gap-2 text-sm"><input type="checkbox" name="seasons" value={s.slug} className="accent-[hsl(var(--gold))]" /> {s.name}</label>)}
         </div>
       </fieldset>
+      <div className="space-y-1.5">
+        <Label htmlFor="imageUrl">Photo du flacon (URL https, facultatif)</Label>
+        <Input id="imageUrl" name="imageUrl" type="url" placeholder="https://…" />
+        <p className="text-xs text-muted-foreground">L’image reste hébergée à cette adresse. Utilise une source dont tu as le droit d’afficher la photo.</p>
+      </div>
       <div className="space-y-1.5"><Label htmlFor="description">Description</Label><Textarea id="description" name="description" maxLength={1000} /></div>
       <SubmitButton>Ajouter à ma collection</SubmitButton>
     </ActionForm>

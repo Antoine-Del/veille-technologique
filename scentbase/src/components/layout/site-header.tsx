@@ -26,7 +26,7 @@ export function SiteHeader() {
       <div className="container flex h-16 items-center gap-4">
         <Link href="/" className="flex items-baseline gap-2" onClick={() => setOpen(false)}>
           <span className="font-serif text-2xl tracking-wide">Scentbase</span>
-          <span className="hidden text-[10px] uppercase tracking-luxe text-gold sm:inline">Parfum Collection</span>
+          <span className="hidden text-xs uppercase tracking-luxe text-gold sm:inline">Parfum Collection</span>
         </Link>
         <nav className="ml-6 hidden items-center gap-1 lg:flex" aria-label="Navigation principale">
           {NAV.map((n) => (
@@ -43,7 +43,7 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-1">
-          <Link href="/recherche" className="rounded-full p-2 text-muted-foreground hover:text-gold lg:hidden" aria-label="Rechercher">
+          <Link href="/recherche" className="inline-flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-gold lg:hidden" aria-label="Rechercher">
             <Search className="h-4 w-4" />
           </Link>
           <ThemeToggle />
@@ -61,7 +61,7 @@ export function SiteHeader() {
               Connexion
             </Link>
           )}
-          <button className="rounded-full p-2 lg:hidden" onClick={() => setOpen((o) => !o)} aria-label="Menu" aria-expanded={open}>
+          <button className="inline-flex h-11 w-11 items-center justify-center rounded-full lg:hidden" onClick={() => setOpen((o) => !o)} aria-label="Menu" aria-expanded={open}>
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>

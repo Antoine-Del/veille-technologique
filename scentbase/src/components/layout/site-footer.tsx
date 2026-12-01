@@ -16,7 +16,7 @@ export function SiteFooter() {
         </ul>
         <div className="space-y-2 text-xs">
           <p>
-            <span className="text-gold">Données inspirées de Fragrantica.</span> Les pyramides et accords proviennent de fiches publiques.
+            <span className="text-gold">Données inspirées de Fragrantica.</span> Les pyramides, accords et photos de flacons proviennent de fiches publiques. Les photos sont affichées depuis leur source, sans copie.
             Ils sont récupérés à la demande, mis en cache et cités avec leur source.
           </p>
           <p>Les prix affichés sont indicatifs. Aucun achat n’est possible dans l’application.</p>

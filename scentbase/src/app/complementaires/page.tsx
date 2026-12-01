@@ -24,7 +24,6 @@ export default async function ComplementaryPage() {
   return (
     <div className="space-y-8">
       <header>
-        <p className="eyebrow">Élargir sa garde-robe olfactive</p>
         <h1 className="page-title mt-2">Parfums complémentaires</h1>
         <p className="mt-2 max-w-2xl text-muted-foreground">
           Des parfums qui ne ressemblent pas trop aux tiens, mais qui couvrent des saisons ou des familles absentes de ta collection.

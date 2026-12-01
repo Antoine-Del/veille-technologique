@@ -34,7 +34,6 @@ export default async function CollectionPage({ searchParams }: { searchParams: {
     <div className="space-y-10">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="eyebrow">Espace personnel</p>
           <h1 className="page-title mt-2">Ma collection</h1>
           <p className="mt-2 text-muted-foreground">{stats.total} parfum{stats.total > 1 ? "s" : ""}</p>
         </div>
@@ -108,8 +107,8 @@ export default async function CollectionPage({ searchParams }: { searchParams: {
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-2xl font-light">Mes flacons</h2>
           <div className="flex rounded-full border p-1" role="group" aria-label="Affichage">
-            <Link href="/collection" aria-label="Vue grille" aria-current={view === "grid"} className={cn("rounded-full p-2", view === "grid" && "bg-secondary text-gold")}><LayoutGrid className="h-4 w-4" /></Link>
-            <Link href="/collection?vue=liste" aria-label="Vue liste" aria-current={view === "list"} className={cn("rounded-full p-2", view === "list" && "bg-secondary text-gold")}><List className="h-4 w-4" /></Link>
+            <Link href="/collection" aria-label="Vue grille" aria-current={view === "grid"} className={cn("inline-flex h-10 w-10 items-center justify-center rounded-full", view === "grid" && "bg-secondary text-gold")}><LayoutGrid className="h-4 w-4" /></Link>
+            <Link href="/collection?vue=liste" aria-label="Vue liste" aria-current={view === "list"} className={cn("inline-flex h-10 w-10 items-center justify-center rounded-full", view === "list" && "bg-secondary text-gold")}><List className="h-4 w-4" /></Link>
           </div>
         </div>
         {collection.length === 0 ? (

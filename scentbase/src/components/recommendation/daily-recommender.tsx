@@ -4,7 +4,7 @@ import { Sparkles } from "lucide-react";
 import { useFormState, useFormStatus } from "react-dom";
 import { Button } from "@/components/ui/button";
 import { Input, Label, Select } from "@/components/ui/input";
-import { BottleArt } from "@/components/perfume/bottle-art";
+import { PerfumeImage } from "@/components/perfume/perfume-image";
 import { getDailyRecommendation, type DailyResult } from "@/server/actions/recommendation";
 import type { ActionResult } from "@/server/actions/helpers";
 import { OCCASIONS, TIME_OF_DAY } from "@/lib/taxonomy";
@@ -81,10 +81,10 @@ export function DailyRecommender({ defaultCity, collectionSize, weatherEnabled }
           </p>
           <ol className="grid gap-4 md:grid-cols-3">
             {data.recommendations.map((r, i) => (
-              <li key={r.perfume.slug} className="flex flex-col rounded-2xl border bg-card p-5 data-[first=true]:border-gold/60" data-first={i === 0}>
-                <span className="eyebrow">#{i + 1}</span>
-                <div className="mx-auto my-3 h-32 w-24"><BottleArt perfume={r.perfume} /></div>
-                <p className="eyebrow">{r.perfume.brand.name}</p>
+              <li key={r.perfume.slug} className="flex flex-col overflow-hidden rounded-2xl border bg-card p-5 data-[first=true]:border-gold/60" data-first={i === 0}>
+                <PerfumeImage perfume={r.perfume} className="-mx-5 -mt-5 mb-4 aspect-[4/3]" sizes="(min-width: 768px) 33vw, 100vw" />
+                <span className="sr-only">Choix numéro {i + 1}</span>
+                <p className="brand-label">{r.perfume.brand.name}</p>
                 <Link href={`/parfum/${r.perfume.slug}`} className="font-serif text-xl hover:text-gold">{r.perfume.name}</Link>
                 <p className="mt-3 text-sm leading-relaxed text-foreground/85" data-testid="explanation">{r.explanation}</p>
                 {r.reasons.length > 0 && <p className="mt-2 text-xs text-muted-foreground">{r.reasons.join(" · ")}</p>}

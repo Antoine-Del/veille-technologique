@@ -30,7 +30,6 @@ export default async function SearchPage({ searchParams }: { searchParams: SP })
   return (
     <div className="space-y-8">
       <header>
-        <p className="eyebrow">Recherche et découverte</p>
         <h1 className="page-title mt-2">Explorer</h1>
       </header>
 

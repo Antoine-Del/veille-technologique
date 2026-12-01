@@ -12,7 +12,6 @@ export default async function RecommendationPage() {
   return (
     <div className="mx-auto max-w-4xl space-y-8">
       <header className="text-center">
-        <p className="eyebrow">Recommandation du jour</p>
         <h1 className="page-title mt-2">Quel parfum porter aujourd’hui ?</h1>
         <p className="mx-auto mt-3 max-w-xl text-muted-foreground">
           Indique ta ville pour récupérer la météo, ou saisis-la toi-même. Ajoute l’occasion, l’humeur et le dress code : nous choisissons 3 parfums dans ta collection.

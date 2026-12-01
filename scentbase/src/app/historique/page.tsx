@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Cloud, CloudRain, Snowflake, Sun, Wind } from "lucide-react";
 import { requireUserId } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { formatDate } from "@/lib/utils";
@@ -9,7 +10,13 @@ import { WearLogForm, DeleteWearButton } from "@/components/collection/wear-log-
 export const metadata: Metadata = { title: "Historique de port" };
 export const dynamic = "force-dynamic";
 
-const WEATHER: Record<string, string> = { sunny: "☀️ Ensoleillé", cloudy: "☁️ Nuageux", rainy: "🌧️ Pluie", snowy: "❄️ Neige", windy: "💨 Vent" };
+const WEATHER: Record<string, { label: string; Icon: typeof Sun }> = {
+  sunny: { label: "Ensoleillé", Icon: Sun },
+  cloudy: { label: "Nuageux", Icon: Cloud },
+  rainy: { label: "Pluie", Icon: CloudRain },
+  snowy: { label: "Neige", Icon: Snowflake },
+  windy: { label: "Vent", Icon: Wind },
+};
 
 export default async function HistoryPage() {
   const userId = await requireUserId("/historique");
@@ -20,7 +27,6 @@ export default async function HistoryPage() {
   return (
     <div className="grid gap-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
       <div className="space-y-4">
-        <p className="eyebrow">Journal</p>
         <h1 className="page-title">Historique de port</h1>
         {owned.length ? (
           <WearLogForm perfumes={owned.map((o) => ({ id: o.perfumeId, label: `${o.perfume.brand.name} — ${o.perfume.name}` }))} />
@@ -41,7 +47,7 @@ export default async function HistoryPage() {
             </div>
             <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
               {l.occasion && <span>{occasionName(l.occasion.slug)}</span>}
-              {l.weather && <span>{WEATHER[l.weather] ?? l.weather}</span>}
+              {l.weather && WEATHER[l.weather] && (() => { const W = WEATHER[l.weather!]; return <span className="inline-flex items-center gap-1"><W.Icon aria-hidden className="h-3.5 w-3.5" />{W.label}</span>; })()}
               {l.temperatureC != null && <span>{l.temperatureC} °C</span>}
               {l.sprays != null && <span>{l.sprays} pulvérisation{l.sprays > 1 ? "s" : ""}</span>}
             </p>

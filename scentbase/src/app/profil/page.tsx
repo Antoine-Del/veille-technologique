@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { requireUserId } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { ProfileForm } from "@/components/profile/profile-form";
+import { PasswordForm } from "@/components/profile/password-form";
 
 export const metadata: Metadata = { title: "Profil" };
 export const dynamic = "force-dynamic";
@@ -25,7 +26,6 @@ export default async function ProfilePage() {
           <div className="flex h-20 w-20 items-center justify-center rounded-full border border-gold/40 font-serif text-3xl text-gold">{(user.name ?? "?")[0]?.toUpperCase()}</div>
         )}
         <div>
-          <p className="eyebrow">Profil</p>
           <h1 className="page-title">{user.name ?? "Sans pseudo"}</h1>
           <p className="text-sm text-muted-foreground">
             {counts._count.collection} en collection · {counts._count.wishlist} en wishlist · {counts._count.wearLogs} ports · {counts._count.reviews} avis
@@ -41,6 +41,7 @@ export default async function ProfilePage() {
         families={families}
         accords={accords}
       />
+      {user.passwordHash && <PasswordForm />}
     </div>
   );
 }

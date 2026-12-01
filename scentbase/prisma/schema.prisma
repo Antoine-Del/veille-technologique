@@ -192,6 +192,9 @@ model Perfume {
   gender        Gender?
   familyId      String?
   description   String?
+  // Visuel du flacon (lien externe, non stocké) + crédit obligatoire
+  imageUrl      String?
+  imageCredit   String?
   perfumers     String[]       @default([])
   timeOfDay     TimeOfDay[]    @default([])
 

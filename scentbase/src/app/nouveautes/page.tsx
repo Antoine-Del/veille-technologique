@@ -10,7 +10,6 @@ export default async function NewPage() {
   return (
     <div className="space-y-8">
       <header>
-        <p className="eyebrow">Par année de sortie</p>
         <h1 className="page-title mt-2">Nouveautés</h1>
         <p className="mt-2 text-muted-foreground">Les parfums dont l’année de sortie n’est pas renseignée n’apparaissent pas ici.</p>
       </header>

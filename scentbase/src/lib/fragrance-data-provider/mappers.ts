@@ -27,6 +27,7 @@ export function toNormalized(p: PerfumeFull): NormalizedPerfume {
     gender: p.gender,
     family: p.family ? { slug: p.family.slug, name: p.family.name } : null,
     description: p.description,
+    image: p.imageUrl ? { url: p.imageUrl, credit: p.imageCredit ?? "Source inconnue" } : null,
     perfumers: p.perfumers,
     timeOfDay: p.timeOfDay,
     notes: { top: layer("TOP"), heart: layer("HEART"), base: layer("BASE"), general: layer("GENERAL") },

@@ -71,6 +71,9 @@ export function parseFragranticaPerfumePage(html: string, url: string, fetchedAt
   const ratingValue = Number($('[itemprop="ratingValue"]').first().text().trim());
   const ratingCount = Number($('[itemprop="ratingCount"]').first().text().trim().replace(/[^\d]/g, ""));
 
+  const og = $('meta[property="og:image"]').attr("content") ?? null;
+  const image = og && /^https:\/\/fimgs\.net\//.test(og) ? { url: og, credit: "Fragrantica" } : null;
+
   return {
     externalRef: url,
     slug: slugify(`${brandName} ${name}`),
@@ -81,6 +84,7 @@ export function parseFragranticaPerfumePage(html: string, url: string, fetchedAt
     gender,
     family: null,
     description: null, // texte éditorial non repris
+    image,
     perfumers: [],
     timeOfDay: [],
     notes: { ...{ top: toNotes(pyramid.top), heart: toNotes(pyramid.heart), base: toNotes(pyramid.base) }, general: [] },

@@ -51,6 +51,8 @@ export async function upsertNormalizedPerfume(
     gender: p.gender,
     familyId,
     description: p.description,
+    imageUrl: p.image?.url ?? null,
+    imageCredit: p.image?.credit ?? null,
     perfumers: p.perfumers,
     timeOfDay: p.timeOfDay,
     projection: p.projection,

@@ -74,6 +74,7 @@ export const manualPerfumeSchema = z.object({
   accords: z.preprocess((v) => (typeof v === "string" ? (v ? [v] : []) : v ?? []), z.array(z.string()).max(10)),
   seasons: z.preprocess((v) => (typeof v === "string" ? (v ? [v] : []) : v ?? []), z.array(z.enum(["spring", "summer", "autumn", "winter"]))),
   description: optionalString(1000),
+  imageUrl: z.preprocess((v) => (v === "" ? undefined : v), z.string().url().startsWith("https://").max(500).optional()),
 });
 
 export const searchParamsSchema = z.object({

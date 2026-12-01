@@ -26,7 +26,6 @@ export default async function RankingsPage() {
   return (
     <div className="space-y-12">
       <header>
-        <p className="eyebrow">Communauté</p>
         <h1 className="page-title mt-2">Classements</h1>
         <p className="mt-2 max-w-2xl text-muted-foreground">
           Classés d’abord par la note moyenne des membres Scentbase. À défaut d’avis, l’ordre suit l’adéquation du profil olfactif à la catégorie.

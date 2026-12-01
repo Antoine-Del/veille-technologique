@@ -9,7 +9,6 @@ export default async function AddPerfumePage() {
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       <header>
-        <p className="eyebrow">Ma collection</p>
         <h1 className="page-title mt-2">Ajouter un parfum</h1>
         <p className="mt-3 text-muted-foreground">
           Ton parfum n’est pas dans la base ? Saisis ce que tu sais. Les champs laissés vides s’afficheront « Non renseigné ».

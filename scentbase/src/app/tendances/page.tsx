@@ -10,7 +10,6 @@ export default async function TrendsPage() {
   return (
     <div className="space-y-8">
       <header>
-        <p className="eyebrow">30 derniers jours</p>
         <h1 className="page-title mt-2">Tendances</h1>
         <p className="mt-2 max-w-2xl text-muted-foreground">Parfums les plus portés, ajoutés en collection ou en wishlist par la communauté Scentbase.</p>
       </header>

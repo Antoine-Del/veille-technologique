@@ -96,6 +96,7 @@ export async function addManualPerfume(_: unknown, fd: FormData): Promise<Action
         gender: d.gender ?? null,
         family: fam ? { slug: fam.slug, name: fam.name } : null,
         description: d.description ?? null,
+        image: d.imageUrl ? { url: d.imageUrl, credit: "Ajout manuel" } : null,
         perfumers: [],
         timeOfDay: [],
         notes: { top: toNotes(d.topNotes), heart: toNotes(d.heartNotes), base: toNotes(d.baseNotes), general: [] },

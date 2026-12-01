@@ -9,7 +9,7 @@ import {
   concentrationName, LONGEVITY_SCALE, NOT_PROVIDED, occasionName, PROJECTION_SCALE, scaleLabel, seasonName, SILLAGE_SCALE,
 } from "@/lib/taxonomy";
 import { cn, formatEur } from "@/lib/utils";
-import { BottleArt } from "@/components/perfume/bottle-art";
+import { PerfumeImage } from "@/components/perfume/perfume-image";
 import { ComparePicker } from "@/components/compare/compare-picker";
 
 export const metadata: Metadata = { title: "Comparateur" };
@@ -45,7 +45,6 @@ export default async function ComparePage({ searchParams }: { searchParams: { p?
   return (
     <div className="space-y-8">
       <header>
-        <p className="eyebrow">Côte à côte</p>
         <h1 className="page-title mt-2">Comparateur</h1>
         <p className="mt-2 text-muted-foreground">Choisis de 2 à 4 parfums.</p>
       </header>
@@ -73,8 +72,8 @@ export default async function ComparePage({ searchParams }: { searchParams: { p?
                   <th className="w-36 p-3" />
                   {list.map((p) => (
                     <th key={p.slug} className="p-3 text-left align-bottom font-normal">
-                      <div className="mb-2 h-20 w-14"><BottleArt perfume={p} /></div>
-                      <span className="eyebrow block">{p.brand.name}</span>
+                      <PerfumeImage perfume={p} className="mb-3 aspect-[4/5] w-24 rounded-md" sizes="96px" />
+                      <span className="brand-label block">{p.brand.name}</span>
                       <Link href={`/parfum/${p.slug}`} className="font-serif text-lg hover:text-gold">{p.name}</Link>
                     </th>
                   ))}

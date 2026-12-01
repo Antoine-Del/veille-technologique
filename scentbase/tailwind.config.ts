@@ -20,6 +20,7 @@ const config: Config = {
         destructive: { DEFAULT: "hsl(var(--destructive))", foreground: "hsl(var(--destructive-foreground))" },
         card: { DEFAULT: "hsl(var(--card))", foreground: "hsl(var(--card-foreground))" },
         gold: { DEFAULT: "hsl(var(--gold))", soft: "hsl(var(--gold) / 0.15)" },
+        ivory: { DEFAULT: "hsl(var(--ivory))", foreground: "hsl(var(--ivory-foreground))" },
       },
       fontFamily: {
         serif: ["var(--font-serif)", "Georgia", "serif"],

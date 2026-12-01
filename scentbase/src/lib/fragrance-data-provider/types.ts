@@ -27,6 +27,8 @@ export interface NormalizedPerfume {
   gender: NormalizedGender | null;
   family: { slug: string; name: string } | null;
   description: string | null;
+  /** Photo du flacon : lien externe (jamais copiée), avec crédit affiché */
+  image: { url: string; credit: string } | null;
   perfumers: string[];
   timeOfDay: NormalizedTimeOfDay[];
   notes: { top: NormalizedNote[]; heart: NormalizedNote[]; base: NormalizedNote[]; general: NormalizedNote[] };

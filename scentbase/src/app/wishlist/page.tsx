@@ -18,7 +18,6 @@ export default async function WishlistPage() {
   return (
     <div className="space-y-8">
       <header>
-        <p className="eyebrow">Espace personnel</p>
         <h1 className="page-title mt-2">Wishlist</h1>
         <p className="mt-2 text-muted-foreground">
           {items.length} parfum{items.length > 1 ? "s" : ""} · budget indicatif {formatEur(total)}

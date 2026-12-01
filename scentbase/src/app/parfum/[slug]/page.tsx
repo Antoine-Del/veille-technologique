@@ -15,7 +15,7 @@ import {
   PROJECTION_SCALE, SEASONS, SILLAGE_SCALE, TIME_OF_DAY, timeOfDayName,
 } from "@/lib/taxonomy";
 import { formatDate, formatEur } from "@/lib/utils";
-import { BottleArt } from "@/components/perfume/bottle-art";
+import { PerfumeImage } from "@/components/perfume/perfume-image";
 import { Pyramid } from "@/components/perfume/pyramid";
 import { AccordBars } from "@/components/perfume/accord-bars";
 import { ScaleMeter, ScoreBar } from "@/components/perfume/scale-meter";
@@ -35,11 +35,10 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   return p ? { title: `${p.name} — ${p.brand.name}`, description: p.description ?? undefined } : { title: "Parfum introuvable" };
 }
 
-function Section({ title, eyebrow, children, id }: { title: string; eyebrow?: string; children: React.ReactNode; id?: string }) {
+function Section({ title, children, id }: { title: string; children: React.ReactNode; id?: string }) {
   return (
     <section id={id} className="scroll-mt-20">
-      {eyebrow && <p className="eyebrow">{eyebrow}</p>}
-      <h2 className="mb-5 mt-1 text-2xl font-light sm:text-3xl">{title}</h2>
+      <h2 className="mb-6 text-2xl font-light sm:text-3xl">{title}</h2>
       {children}
     </section>
   );
@@ -67,12 +66,10 @@ export default async function PerfumePage({ params }: { params: { slug: string }
     <article className="space-y-14">
       {/* En-tête */}
       <header className="grid gap-8 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:items-center">
-        <div className="mx-auto flex aspect-[3/4] w-full max-w-[11rem] items-center sm:max-w-xs justify-center rounded-2xl border bg-gradient-to-b from-secondary/50 to-card p-5 sm:p-8">
-          <BottleArt perfume={perfume} />
-        </div>
+        <PerfumeImage perfume={perfume} priority showCredit sizes="(min-width: 768px) 40vw, 70vw" className="mx-auto aspect-[4/5] w-full max-w-[16rem] rounded-2xl sm:max-w-sm" />
         <div className="space-y-4">
-          <Link href={`/recherche?brand=${perfume.brand.slug}`} className="eyebrow hover:underline">{perfume.brand.name}</Link>
-          <h1 className="font-serif text-4xl font-light leading-tight sm:text-5xl">{perfume.name}</h1>
+          <Link href={`/recherche?brand=${perfume.brand.slug}`} className="brand-label hover:underline">{perfume.brand.name}</Link>
+          <h1 className="text-balance font-serif text-4xl font-light leading-[1.05] sm:text-6xl">{perfume.name}</h1>
           <div className="flex flex-wrap gap-2">
             <Badge variant="gold">{concentrationName(perfume.concentration)}</Badge>
             <Badge>{perfume.year ?? `Année : ${NOT_PROVIDED}`}</Badge>
@@ -87,7 +84,7 @@ export default async function PerfumePage({ params }: { params: { slug: string }
             <div>
               <dt className="text-xs uppercase tracking-wider text-muted-foreground">Note Scentbase</dt>
               <dd className="mt-1 font-serif text-2xl">
-                {community.count ? <>{community.average!.toFixed(1)}<span className="text-sm text-muted-foreground">/10</span></> : <span className="text-base text-muted-foreground">{NOT_PROVIDED}</span>}
+                {community.count ? <><span className="tabular">{community.average!.toFixed(1)}</span><span className="text-sm text-muted-foreground">/10</span></> : <span className="text-base text-muted-foreground">{NOT_PROVIDED}</span>}
               </dd>
               <dd className="text-xs text-muted-foreground">{community.count} avis</dd>
             </div>
@@ -107,16 +104,16 @@ export default async function PerfumePage({ params }: { params: { slug: string }
       </header>
 
       <div className="grid gap-14 lg:grid-cols-2">
-        <Section title="Pyramide olfactive" eyebrow="Notes">
+        <Section title="Pyramide olfactive">
           <Pyramid notes={perfume.notes} />
         </Section>
-        <Section title="Accords principaux" eyebrow="Profil">
+        <Section title="Accords principaux">
           <AccordBars accords={perfume.accords} />
         </Section>
       </div>
 
       <div className="grid gap-14 lg:grid-cols-2">
-        <Section title={allSeasons ? "Saisons · toutes saisons" : "Saisons"} eyebrow="Quand le porter">
+        <Section title={allSeasons ? "Saisons · toutes saisons" : "Saisons"}>
           <div className="space-y-3">
             {SEASONS.map((s) => <ScoreBar key={s.slug} label={s.name} value={perfume.seasons[s.slug]} />)}
           </div>
@@ -131,7 +128,7 @@ export default async function PerfumePage({ params }: { params: { slug: string }
             </div>
           </div>
         </Section>
-        <Section title="Occasions" eyebrow="Où le porter">
+        <Section title="Occasions">
           {Object.keys(perfume.occasions).length ? (
             <div className="space-y-3">
               {OCCASIONS.map((o) => <ScoreBar key={o.slug} label={o.name} value={perfume.occasions[o.slug]} />)}
@@ -142,7 +139,7 @@ export default async function PerfumePage({ params }: { params: { slug: string }
         </Section>
       </div>
 
-      <Section title="Performance" eyebrow="Projection · longévité · sillage">
+      <Section title="Performance">
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           <ScaleMeter label="Projection" value={perfume.projection} scale={PROJECTION_SCALE} />
           <ScaleMeter label="Longévité" value={perfume.longevity} scale={LONGEVITY_SCALE} />
@@ -152,7 +149,7 @@ export default async function PerfumePage({ params }: { params: { slug: string }
         <p className="mt-4 text-xs text-muted-foreground">Échelle de 1 à 5 qui résume la perception communautaire. Données inspirées de Fragrantica.</p>
       </Section>
 
-      <Section title="Prix indicatif" eyebrow="Où le trouver">
+      <Section title="Prix indicatif">
         <div className="flex flex-col gap-4 rounded-lg border bg-card p-5 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="font-serif text-3xl">{price ? formatEur(price.priceEur.toString()) : NOT_PROVIDED}</p>
@@ -175,7 +172,7 @@ export default async function PerfumePage({ params }: { params: { slug: string }
         <p className="mt-2 text-xs text-muted-foreground">Liens de recherche chez des revendeurs. Aucun achat n’est possible dans l’application.</p>
       </Section>
 
-      <Section title="Alternatives moins chères" eyebrow="Même esprit, autre budget">
+      <Section title="Alternatives moins chères">
         {cheaper.length ? (
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {cheaper.map((c) => (
@@ -187,7 +184,7 @@ export default async function PerfumePage({ params }: { params: { slug: string }
         )}
       </Section>
 
-      <Section title="Dans le même univers olfactif" eyebrow="Parfums similaires">
+      <Section title="Dans le même univers olfactif">
         {similar.length ? (
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {similar.map((s) => (
@@ -209,7 +206,7 @@ export default async function PerfumePage({ params }: { params: { slug: string }
         </div>
       </Section>
 
-      <Section title="Avis" eyebrow="Communauté" id="avis">
+      <Section title="Avis" id="avis">
         <div className="grid gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
           <div>
             {userId ? (
@@ -244,7 +241,7 @@ export default async function PerfumePage({ params }: { params: { slug: string }
         </div>
       </Section>
 
-      <Section title="Discussions" eyebrow="Fils de discussion" id="discussions">
+      <Section title="Discussions" id="discussions">
         <div className="grid gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
           <div>{userId ? <ThreadForm perfumeId={row.id} /> : <p className="text-sm text-muted-foreground">Connecte-toi pour lancer une discussion.</p>}</div>
           <ul className="divide-y rounded-lg border">

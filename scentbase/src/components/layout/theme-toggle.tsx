@@ -17,7 +17,7 @@ export function ThemeToggle() {
     }
   };
   return (
-    <button onClick={toggle} className="rounded-full p-2 text-muted-foreground hover:text-gold" aria-label={dark ? "Passer en thème clair" : "Passer en thème sombre"}>
+    <button onClick={toggle} className="inline-flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-gold" aria-label={dark ? "Passer en thème clair" : "Passer en thème sombre"}>
       {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
     </button>
   );
