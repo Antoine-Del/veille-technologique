@@ -6,6 +6,8 @@ export default defineConfig({
   testDir: "tests/e2e",
   timeout: 30_000,
   fullyParallel: false,
+  // Les parcours partagent le compte démo : exécution séquentielle
+  workers: 1,
   retries: process.env.CI ? 1 : 0,
   use: {
     baseURL: `http://localhost:${PORT}`,
