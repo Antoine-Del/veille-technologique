@@ -9,4 +9,4 @@ if [ "${SKIP_DB_SYNC:-false}" != "true" ]; then
     npx prisma db seed || echo "⚠️  seed en échec (l'application démarre quand même)"
   fi
 fi
-exec npx next start -H "${HOSTNAME:-0.0.0.0}" -p "${PORT:-3000}"
+exec npx next start -H 0.0.0.0 -p "${PORT:-3000}"

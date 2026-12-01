@@ -1,6 +1,6 @@
 # Scentbase — image de production (Coolify, Docker, tout hôte compatible OCI)
 FROM node:22-bookworm-slim AS base
-RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates curl wget && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 
 FROM base AS deps
